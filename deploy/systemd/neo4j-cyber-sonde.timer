@@ -1,0 +1,11 @@
+# Rôle : Administrateur de bases (DBA). Fréquence de la sonde.
+[Unit]
+Description=Sonde de veille cyber, chaque heure
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target

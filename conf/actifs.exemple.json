@@ -1,0 +1,2 @@
+[{"id": "demo-depot-code", "nom": "Depot-Demo", "niveau_sensibilite": "CRITIQUE", "chemin": "/srv/depots"},
+ {"id": "demo-moat", "nom": "Moat-Demo", "niveau_sensibilite": "CRITIQUE", "chemin": "/srv/donnees"}]

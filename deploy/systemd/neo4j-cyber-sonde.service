@@ -1,0 +1,10 @@
+# Rôle : Administrateur de bases (DBA). Passage de la sonde ; le jeton vient d'un fichier d'environnement (600), jamais d'ici.
+[Unit]
+Description=Sonde de veille cyber (sshd, fail2ban, chiffrement, clés autorisées)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/neo4j-cyber/sonde.env
+ExecStart=/usr/bin/python3 /opt/neo4j-cyber/sonde/sonde_sshd.py --api ${API} --hote-nom ${HOTE_NOM} --hote-ip ${HOTE_IP} --actifs /etc/neo4j-cyber/actifs.json --appliquer-bannissements
+TimeoutStartSec=300

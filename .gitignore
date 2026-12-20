@@ -1,0 +1,7 @@
+.env
+*.env
+!.env.exemple
+__pycache__/
+.pytest_cache/
+conf/*.json
+!conf/*.exemple.json

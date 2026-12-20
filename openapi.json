@@ -1,0 +1,831 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "neo4j-cyber-ontologie",
+    "description": "Ontologie de veille cyber en graphe : clés, hôtes, actifs, adresses, alertes.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/sonde/connexion-ssh": {
+      "post": {
+        "summary": "Connexion Ssh",
+        "description": "Connexion observée (journal sshd). Met à jour clé, adresse, hôte ; joue la règle 1 sur ce couple clé/adresse.",
+        "operationId": "connexion_ssh_sonde_connexion_ssh_post",
+        "parameters": [
+          {
+            "name": "x-sonde-jeton",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Sonde-Jeton"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvenementConnexion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseConnexion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sonde/intrusion-bot": {
+      "post": {
+        "summary": "Intrusion Bot",
+        "description": "Tentatives sshd/fail2ban d'une adresse. Au-delà de 50 essais (adresse inconnue) : est_bannie = True, alerte HAUTE,\net l'API rend action « bannir » — c'est la SONDE, sur l'hôte, qui applique le bannissement (voir README §3).",
+        "operationId": "intrusion_bot_sonde_intrusion_bot_post",
+        "parameters": [
+          {
+            "name": "x-sonde-jeton",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Sonde-Jeton"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvenementIntrusion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseIntrusion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sonde/inventaire": {
+      "post": {
+        "summary": "Inventaire",
+        "description": "Posture d'un hôte : chiffrement, actifs hébergés, clés autorisées. Joue la règle 2 (zéro confiance).",
+        "operationId": "inventaire_sonde_inventaire_post",
+        "parameters": [
+          {
+            "name": "x-sonde-jeton",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Sonde-Jeton"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inventaire"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseInventaire"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit/attack-paths": {
+      "get": {
+        "summary": "Chemins Attaque",
+        "description": "Tous les actifs critiques joignables par une clé sans second facteur, ou posés sur un support non chiffré.",
+        "operationId": "chemins_attaque_audit_attack_paths_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CheminAttaque"
+                  },
+                  "type": "array",
+                  "title": "Response Chemins Attaque Audit Attack Paths Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alertes": {
+      "get": {
+        "summary": "Alertes",
+        "operationId": "alertes_alertes_get",
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "A_TRAITER",
+              "title": "Statut"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alerte"
+                  },
+                  "title": "Response Alertes Alertes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/etat": {
+      "get": {
+        "summary": "Etat",
+        "description": "Preuve de vie : graphe joint, comptes par label, alertes à traiter, dernier événement reçu.",
+        "operationId": "etat_etat_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Etat"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActifInventaire": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "niveau_sensibilite": {
+            "type": "string",
+            "enum": [
+              "CRITIQUE",
+              "ELEVE",
+              "MODERE"
+            ],
+            "title": "Niveau Sensibilite",
+            "default": "ELEVE"
+          },
+          "chiffre_au_repos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chiffre Au Repos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom"
+        ],
+        "title": "ActifInventaire"
+      },
+      "Alerte": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "severite": {
+            "type": "string",
+            "title": "Severite"
+          },
+          "regle_violee": {
+            "type": "string",
+            "title": "Regle Violee"
+          },
+          "statut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "severite",
+          "regle_violee"
+        ],
+        "title": "Alerte"
+      },
+      "CheminAttaque": {
+        "properties": {
+          "actif_id": {
+            "type": "string",
+            "title": "Actif Id"
+          },
+          "actif": {
+            "type": "string",
+            "title": "Actif"
+          },
+          "sensibilite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensibilite"
+          },
+          "hote": {
+            "type": "string",
+            "title": "Hote"
+          },
+          "hote_ip": {
+            "type": "string",
+            "title": "Hote Ip"
+          },
+          "cle": {
+            "type": "string",
+            "title": "Cle"
+          },
+          "privilege": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privilege"
+          },
+          "causes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Causes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actif_id",
+          "actif",
+          "hote",
+          "hote_ip",
+          "cle",
+          "causes"
+        ],
+        "title": "CheminAttaque"
+      },
+      "CleInventaire": {
+        "properties": {
+          "empreinte": {
+            "type": "string",
+            "title": "Empreinte"
+          },
+          "type_cle": {
+            "type": "string",
+            "title": "Type Cle",
+            "default": "inconnu"
+          },
+          "privilege": {
+            "type": "string",
+            "title": "Privilege",
+            "default": "root"
+          },
+          "restreinte_ip": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restreinte Ip"
+          },
+          "sans_passphrase": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sans Passphrase"
+          }
+        },
+        "type": "object",
+        "required": [
+          "empreinte"
+        ],
+        "title": "CleInventaire"
+      },
+      "Etat": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "graphe": {
+            "type": "string",
+            "enum": [
+              "connecte",
+              "absent"
+            ],
+            "title": "Graphe"
+          },
+          "noeuds": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Noeuds"
+          },
+          "alertes_a_traiter": {
+            "type": "integer",
+            "title": "Alertes A Traiter"
+          },
+          "dernier_evenement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dernier Evenement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "graphe",
+          "noeuds",
+          "alertes_a_traiter"
+        ],
+        "title": "Etat"
+      },
+      "EvenementConnexion": {
+        "properties": {
+          "empreinte": {
+            "type": "string",
+            "title": "Empreinte",
+            "examples": [
+              "SHA256:DemoCleAlpha0000000000000000000000000000000"
+            ]
+          },
+          "type_cle": {
+            "type": "string",
+            "title": "Type Cle",
+            "default": "inconnu",
+            "examples": [
+              "ssh-ed25519"
+            ]
+          },
+          "adresse_ip": {
+            "type": "string",
+            "title": "Adresse Ip",
+            "examples": [
+              "203.0.113.10"
+            ]
+          },
+          "hote_nom": {
+            "type": "string",
+            "title": "Hote Nom",
+            "examples": [
+              "Serveur-Alpha"
+            ]
+          },
+          "hote_ip": {
+            "type": "string",
+            "title": "Hote Ip",
+            "examples": [
+              "198.51.100.42"
+            ]
+          },
+          "utilisateur": {
+            "type": "string",
+            "title": "Utilisateur",
+            "default": "root"
+          },
+          "succes": {
+            "type": "boolean",
+            "title": "Succes",
+            "default": true
+          },
+          "horodatage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horodatage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "empreinte",
+          "adresse_ip",
+          "hote_nom",
+          "hote_ip"
+        ],
+        "title": "EvenementConnexion"
+      },
+      "EvenementIntrusion": {
+        "properties": {
+          "adresse_ip": {
+            "type": "string",
+            "title": "Adresse Ip",
+            "examples": [
+              "203.0.113.66"
+            ]
+          },
+          "hote_nom": {
+            "type": "string",
+            "title": "Hote Nom",
+            "examples": [
+              "Serveur-Alpha"
+            ]
+          },
+          "hote_ip": {
+            "type": "string",
+            "title": "Hote Ip",
+            "examples": [
+              "198.51.100.42"
+            ]
+          },
+          "nb_essais": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Nb Essais",
+            "examples": [
+              73
+            ]
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "default": "sshd"
+          },
+          "bannie_constatee": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannie Constatee",
+            "description": "État relevé par la sonde (fail2ban) ; None = non relevé"
+          }
+        },
+        "type": "object",
+        "required": [
+          "adresse_ip",
+          "hote_nom",
+          "hote_ip",
+          "nb_essais"
+        ],
+        "title": "EvenementIntrusion"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Inventaire": {
+        "properties": {
+          "hote_nom": {
+            "type": "string",
+            "title": "Hote Nom",
+            "examples": [
+              "Serveur-Alpha"
+            ]
+          },
+          "hote_ip": {
+            "type": "string",
+            "title": "Hote Ip",
+            "examples": [
+              "198.51.100.42"
+            ]
+          },
+          "disque_chiffre": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disque Chiffre"
+          },
+          "crowdsec_actif": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crowdsec Actif"
+          },
+          "actifs": {
+            "items": {
+              "$ref": "#/components/schemas/ActifInventaire"
+            },
+            "type": "array",
+            "title": "Actifs",
+            "default": []
+          },
+          "cles": {
+            "items": {
+              "$ref": "#/components/schemas/CleInventaire"
+            },
+            "type": "array",
+            "title": "Cles",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "hote_nom",
+          "hote_ip"
+        ],
+        "title": "Inventaire"
+      },
+      "ReponseConnexion": {
+        "properties": {
+          "classe_reseau": {
+            "type": "string",
+            "title": "Classe Reseau"
+          },
+          "alertes": {
+            "items": {
+              "$ref": "#/components/schemas/Alerte"
+            },
+            "type": "array",
+            "title": "Alertes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe_reseau",
+          "alertes"
+        ],
+        "title": "ReponseConnexion"
+      },
+      "ReponseIntrusion": {
+        "properties": {
+          "classe_reseau": {
+            "type": "string",
+            "title": "Classe Reseau"
+          },
+          "est_bannie": {
+            "type": "boolean",
+            "title": "Est Bannie"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "bannir",
+              "aucune"
+            ],
+            "title": "Action"
+          },
+          "alertes": {
+            "items": {
+              "$ref": "#/components/schemas/Alerte"
+            },
+            "type": "array",
+            "title": "Alertes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe_reseau",
+          "est_bannie",
+          "action",
+          "alertes"
+        ],
+        "title": "ReponseIntrusion"
+      },
+      "ReponseInventaire": {
+        "properties": {
+          "actifs": {
+            "type": "integer",
+            "title": "Actifs"
+          },
+          "cles": {
+            "type": "integer",
+            "title": "Cles"
+          },
+          "alertes": {
+            "items": {
+              "$ref": "#/components/schemas/Alerte"
+            },
+            "type": "array",
+            "title": "Alertes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actifs",
+          "cles",
+          "alertes"
+        ],
+        "title": "ReponseInventaire"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
